@@ -1,0 +1,27 @@
+name: build-shims
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build arm64e shims
+        run: |
+          set -eux
+          cd source/shims
+          make all || make all
+          ls -la ../out/shims/
+          for f in ../out/shims/*; do
+            [ -f "$f" ] || continue
+            file "$f" || true
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shims
+          path: |
+            source/out/shims/
+            source/tools/da_block_mount
+          if-no-files-found: warn
